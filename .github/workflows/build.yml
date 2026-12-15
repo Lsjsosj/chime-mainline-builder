@@ -1,0 +1,52 @@
+name: build-chime-mainline
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld bc flex bison python3 libssl-dev libelf-dev cpio git xz-utils
+      - name: Download and prep kernel 6.12.122
+        run: |
+          curl -sL -o k.tar.xz https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.122.tar.xz
+          tar xf k.tar.xz
+          cd linux-6.12.122
+          cp ../dts/sm6115-xiaomi-chime.dts arch/arm64/boot/dts/qcom/
+          echo 'dtb-$(CONFIG_ARCH_QCOM) += sm6115-xiaomi-chime.dtb' >> arch/arm64/boot/dts/qcom/Makefile
+      - name: Configure
+        working-directory: linux-6.12.122
+        run: |
+          make ARCH=arm64 LLVM=1 defconfig
+          ./scripts/config --enable DRM --enable DRM_SIMPLEDRM --enable TYPEC --enable TYPEC_QCOM_PMIC --enable USB_CONFIGFS --enable USB_CONFIGFS_SERIAL --enable USB_F_SERIAL --enable PHY_QCOM_QUSB2 --enable PHY_QCOM_QMP --disable WERROR
+          sed -i 's/^CONFIG_DEBUG_INFO=y/# CONFIG_DEBUG_INFO is not set/; s/^# CONFIG_DEBUG_INFO_NONE is not set/CONFIG_DEBUG_INFO_NONE=y/' .config
+          make ARCH=arm64 LLVM=1 olddefconfig
+          grep -E "^CONFIG_(DRM_SIMPLEDRM|TYPEC_QCOM_PMIC|USB_CONFIGFS_F_SERIAL|USB_DWC3_QCOM)=" .config || true
+      - name: Build kernel and dtbs
+        working-directory: linux-6.12.122
+        run: |
+          make ARCH=arm64 LLVM=1 -j$(nproc) Image dtbs
+          ls -lh arch/arm64/boot/Image arch/arm64/boot/dts/qcom/sm6115-xiaomi-chime.dtb
+      - name: Build initramfs
+        run: |
+          cd initramfs/rootfs
+          find . | cpio -o -H newc 2>/dev/null | gzip > ../../initramfs.cpio.gz
+          ls -lh ../../initramfs.cpio.gz
+      - name: Package boot image
+        run: |
+          curl -sL "https://android.googlesource.com/platform/system/tools/mkbootimg/+/refs/heads/main/mkbootimg.py?format=TEXT" | base64 -d > mkbootimg.py
+          python3 mkbootimg.py --header_version 2 --pagesize 4096 --base 0x00000000 --kernel_offset 0x00008000 --ramdisk_offset 0x01000000 --tags_offset 0x00000100 --dtb_offset 0x0000000001f00000 --os_version 13.0.0 --os_patch_level 2026-02 --kernel linux-6.12.122/arch/arm64/boot/Image --ramdisk initramfs.cpio.gz --dtb linux-6.12.122/arch/arm64/boot/dts/qcom/sm6115-xiaomi-chime.dtb --cmdline "console=ttyGS0,115200n8 console=tty0" -o boot-mainline.img
+          ls -lh boot-mainline.img
+          sha256sum boot-mainline.img
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boot-mainline
+          path: |
+            boot-mainline.img
+            linux-6.12.122/arch/arm64/boot/Image
+            linux-6.12.122/arch/arm64/boot/dts/qcom/sm6115-xiaomi-chime.dtb

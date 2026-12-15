@@ -1,0 +1,22 @@
+#!/bin/busybox sh
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /sys/kernel/config
+mount -t configfs none /sys/kernel/config 2>/dev/null
+cd /sys/kernel/config/usb_gadget || exit 1
+mkdir g1 && cd g1
+echo 0x18d1 > idVendor
+echo 0x4e11 > idProduct
+mkdir -p strings/0x409
+echo mainline > strings/0x409/manufacturer
+echo chime-6.12 > strings/0x409/product
+echo 12345678 > strings/0x409/serialnumber
+mkdir -p configs/c.1/strings/0x409
+echo serial > configs/c.1/strings/0x409/configuration
+mkdir -p functions/serial.usb0
+ln -s functions/serial.usb0 configs/c.1/
+ls /sys/class/udc > UDC
+echo "--- gadget up, shell starting ---" > /dev/ttyGS0
+exec sh < /dev/ttyGS0 > /dev/ttyGS0 2>&1
