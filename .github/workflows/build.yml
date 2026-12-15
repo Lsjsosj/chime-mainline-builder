@@ -11,7 +11,7 @@ jobs:
       - name: Install build deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld bc flex bison python3 libssl-dev libelf-dev cpio git xz-utils
+          sudo apt-get install -y clang lld llvm bc flex bison python3 libssl-dev libelf-dev cpio git xz-utils
       - name: Download and prep kernel 6.12.122
         run: |
           curl -sL -o k.tar.xz https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.122.tar.xz
