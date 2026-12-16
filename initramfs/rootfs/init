@@ -3,6 +3,13 @@
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev
+# Dump kernel log to pstore pmsg (readable from Android via fresh pstore mount after reboot)
+mkdir -p /sys/fs/pstore
+mount -t pstore pstore /sys/fs/pstore 2>/dev/null
+dmesg > /dev/pmsg0 2>/dev/null
+# Pet HW watchdog if its driver probed; auto-reboot backstop for unattended kexec tests
+( while true; do for w in /dev/watchdog0 /dev/watchdog; do [ -e "$w" ] && echo 1 > "$w" 2>/dev/null; done; sleep 5; done ) &
+( sleep 120; reboot ) &
 mkdir -p /dev/pts /sys/kernel/config
 mount -t configfs none /sys/kernel/config 2>/dev/null
 cd /sys/kernel/config/usb_gadget || exit 1
@@ -18,5 +25,6 @@ echo serial > configs/c.1/strings/0x409/configuration
 mkdir -p functions/serial.usb0
 ln -s functions/serial.usb0 configs/c.1/
 ls /sys/class/udc > UDC
+dmesg > /dev/pmsg0 2>/dev/null
 echo "--- gadget up, shell starting ---" > /dev/ttyGS0
 exec sh < /dev/ttyGS0 > /dev/ttyGS0 2>&1
