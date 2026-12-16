@@ -20,6 +20,8 @@
 
 	qcom,msm-id = <QCOM_ID_SM6115 0x10000>;
 
+	/delete-node/ memory@80000000;
+
 	memory@40000000 {
 		device_type = "memory";
 		/* chime RAM starts at 0x40000000; 4GB unit (ABL would patch size). */
