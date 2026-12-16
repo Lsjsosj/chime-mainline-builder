@@ -18,7 +18,7 @@ jobs:
       - name: Clone hanikrnl chime at 1715358
         run: |
           git clone https://github.com/Lsjsosj/kernel_xiaomi_chime.git kernel
-          git -C kernel checkout 1715358
+          git -C kernel checkout 1715358b40c3
           git -C kernel log --oneline -1
       - name: Neutron toolchain
         working-directory: kernel

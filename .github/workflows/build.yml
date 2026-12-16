@@ -1,6 +1,10 @@
 name: build-chime-mainline
 on:
   push:
+    paths:
+      - '.github/workflows/build.yml'
+      - 'dts/**'
+      - 'initramfs/**'
   workflow_dispatch:
 jobs:
   build:
