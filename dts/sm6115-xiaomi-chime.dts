@@ -97,6 +97,18 @@
 	status = "okay";
 };
 
+&reserved_memory {
+	/* Match CAF ramoops region so Android pstore can read mainline console after reboot. */
+	ramoops@64000000 {
+		compatible = "ramoops";
+		reg = <0x0 0x64000000 0x0 0x400000>;
+		console-size = <0x100000>;
+		record-size = <0x100000>;
+		pmsg-size = <0x200000>;
+		no-map;
+	};
+};
+
 &rpm_requests {
 	regulators-0 {
 		compatible = "qcom,rpm-pm6125-regulators";
