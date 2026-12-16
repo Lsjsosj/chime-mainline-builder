@@ -28,6 +28,11 @@ jobs:
           chmod -x antman
           bash antman -S --noprogress
           bash antman --patch=glibc
+      - name: Patch proc-fns.h stale cpu_soft_restart decl
+        working-directory: kernel
+        run: |
+          sed -i '/^void cpu_soft_restart(phys_addr_t cpu_reset,$/,+1d' arch/arm64/include/asm/proc-fns.h
+          grep -c "cpu_soft_restart" arch/arm64/include/asm/proc-fns.h || true
       - name: Configure (chime defconfig + kexec fragment)
         working-directory: kernel
         run: |
