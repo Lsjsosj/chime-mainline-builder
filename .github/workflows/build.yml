@@ -62,4 +62,5 @@ jobs:
           path: |
             boot-mainline.img
             linux-6.12.122/arch/arm64/boot/Image
+            linux-6.12.122/vmlinux
             linux-6.12.122/arch/arm64/boot/dts/qcom/sm6115-xiaomi-chime.dtb
