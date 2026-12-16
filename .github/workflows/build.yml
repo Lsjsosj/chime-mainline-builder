@@ -27,10 +27,10 @@ jobs:
         working-directory: linux-6.12.122
         run: |
           make ARCH=arm64 LLVM=1 defconfig
-          ./scripts/config --enable DRM --enable DRM_SIMPLEDRM --enable TYPEC --enable TYPEC_QCOM_PMIC --enable USB_CONFIGFS --enable USB_CONFIGFS_SERIAL --enable USB_F_SERIAL --enable PHY_QCOM_QUSB2 --enable PHY_QCOM_QMP --disable WERROR
+          ./scripts/config --enable DRM --enable DRM_SIMPLEDRM --enable TYPEC --enable TYPEC_TCPM --enable TYPEC_QCOM_PMIC --enable USB_CONFIGFS --enable USB_CONFIGFS_SERIAL --enable USB_F_SERIAL --enable PHY_QCOM_QUSB2 --enable PHY_QCOM_QMP --enable PHY_QCOM_QMP_USB --disable WERROR
           sed -i 's/^CONFIG_DEBUG_INFO=y/# CONFIG_DEBUG_INFO is not set/; s/^# CONFIG_DEBUG_INFO_NONE is not set/CONFIG_DEBUG_INFO_NONE=y/' .config
           make ARCH=arm64 LLVM=1 olddefconfig
-          grep -E "^CONFIG_(DRM_SIMPLEDRM|TYPEC_QCOM_PMIC|USB_CONFIGFS_F_SERIAL|USB_DWC3_QCOM)=" .config || true
+          grep -E "^CONFIG_(DRM_SIMPLEDRM|TYPEC_QCOM_PMIC|TYPEC_TCPM|PHY_QCOM_QMP_USB|USB_CONFIGFS_F_SERIAL|USB_DWC3_QCOM)=" .config || true
       - name: Build kernel and dtbs
         working-directory: linux-6.12.122
         run: |

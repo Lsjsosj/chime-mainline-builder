@@ -20,10 +20,10 @@
 
 	qcom,msm-id = <QCOM_ID_SM6115 0x10000>;
 
-	memory@80000000 {
+	memory@40000000 {
 		device_type = "memory";
-		/* Placeholder; bootloader normally fixes this up to actual RAM size. */
-		reg = <0x0 0x80000000 0x0 0x80000000>;
+		/* chime RAM starts at 0x40000000; 4GB unit (ABL would patch size). */
+		reg = <0x0 0x40000000 0x1 0x0>;
 	};
 
 	chosen {
